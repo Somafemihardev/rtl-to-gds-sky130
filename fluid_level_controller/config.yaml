@@ -1,0 +1,46 @@
+# =============================================================================
+# LibreLane configuration: fluid level controller on SkyWater SKY130
+# PDK: sky130A (LibreLane's default), cell library: sky130_fd_sc_hd
+#
+# Run from the repository root, inside the LibreLane nix-shell:
+#     make flow            (same as: librelane fluid_level_controller/config.yaml)
+# =============================================================================
+
+# ---- Design -----------------------------------------------------------------
+DESIGN_NAME: fluid_level_controller
+VERILOG_FILES:
+  - dir::src/debounce.v
+  - dir::src/fluid_level_controller.v
+
+# Verilog parameters for the chip. These equal the RTL defaults; change them
+# here (not in the RTL) to harden a different variant.
+SYNTH_PARAMETERS:
+  - DEBOUNCE_CYCLES=16      # probe must be stable for 16 clocks
+  - FILL_TIMEOUT=1000000    # 1,000,000 clocks = 20 ms at 50 MHz
+
+# ---- Clock ------------------------------------------------------------------
+CLOCK_PORT: clk
+CLOCK_PERIOD: 20            # ns, i.e. 50 MHz
+
+# ---- Floorplan --------------------------------------------------------------
+# The die is sized so that standard cells fill 45 % of the core; the rest is
+# room for clock buffers, timing repair and routing.
+FP_CORE_UTIL: 45
+IO_PIN_ORDER_CFG: dir::pin_order.cfg
+
+# ---- Power distribution network ----------------------------------------------
+# The default power straps are spaced for large blocks. This block is about the
+# size of LibreLane's own "spm" example, so it uses the same fine grid.
+PDN_VOFFSET: 5
+PDN_HOFFSET: 5
+PDN_VWIDTH: 2
+PDN_HWIDTH: 2
+PDN_VPITCH: 30
+PDN_HPITCH: 30
+PDN_SKIPTRIM: true
+
+# ---- Signal integrity -------------------------------------------------------
+# sky130's default max fanout is 10. With it, one buffer drove 10 loads and its
+# output edge took 0.783 ns at the slow corner (max_ss_100C_1v60), over the
+# 0.75 ns max-transition limit. A cap of 8 makes the tool split such nets.
+MAX_FANOUT_CONSTRAINT: 8

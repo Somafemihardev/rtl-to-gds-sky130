@@ -1,0 +1,5 @@
+# LibreLane run folders are large. The results worth keeping are copied
+# into <design>/docs/ and README.md by `make summary`.
+runs/
+__pycache__/
+*.pyc
