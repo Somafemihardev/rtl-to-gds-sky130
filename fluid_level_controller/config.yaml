@@ -18,6 +18,8 @@ SYNTH_PARAMETERS:
   - DEBOUNCE_CYCLES=16      # probe must be stable for 16 clocks
   - FILL_TIMEOUT=1000000    # 1,000,000 clocks = 20 ms at 50 MHz
 
+SYNTH_ABC_STRATEGY_SCRIPT: dir::script.abc
+
 # ---- Clock ------------------------------------------------------------------
 CLOCK_PORT: clk
 CLOCK_PERIOD: 20            # ns, i.e. 50 MHz
